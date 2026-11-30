@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026년 12월 달리기 마일리지 챌린지</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard & Noto Sans KR Web Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'Noto Sans KR', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            coral: {
+              50: '#FFF7ED',
+              100: '#FFEDD5',
+              200: '#FED7AA',
+              300: '#FDBA74',
+              400: '#FB923C',
+              500: '#F97316',
+              600: '#EA580C',
+              700: '#C2410C',
+            },
+            emerald: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              500: '#10B981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 숫자 정렬 고정을 위한 tabular-nums */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 스크롤바 스타일링 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* 부드러운 프로그레스 바 애니메이션 */
+    .progress-fill {
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s ease;
+    }
+
+    /* 모달 백드롭 전환 */
+    .modal-backdrop {
+      backdrop-filter: blur(4px);
+      animation: fadeIn 0.18s ease-out;
+    }
+    .modal-panel {
+      animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-orange-100 selection:text-orange-700">
+
+  <!-- 상단 네비게이션 / 헤더 -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- 브랜드 타이틀 & 동기화 배지 -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center text-white text-xl shadow-sm shadow-orange-500/20">
+              🏃
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
+                  2026년 12월 달리기 마일리지 챌린지
+                </h1>
+                <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                  <span id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                  <span id="syncStatusText">클라우드 연결 중...</span>
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">
+                2026.12.01(화) ~ 12.31(목) · 함께 달리고 매일의 마일리지를 기록하세요
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 헤더 우측 액션 버튼 그룹 -->
+        <div class="flex items-center flex-wrap gap-2">
+          <!-- JSON 백업 내보내기 / 가져오기 -->
+          <button type="button" id="exportJsonBtn" title="챌린지 전체 데이터를 JSON 파일로 백업" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200/80 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span>JSON 내보내기</span>
+          </button>
+
+          <label for="importJsonInput" title="JSON 백업 파일 불러오기" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200/80 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <span>JSON 가져오기</span>
+            <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" />
+          </label>
+
+          <div class="h-5 w-px bg-slate-200 hidden sm:block mx-0.5"></div>
+
+          <!-- 참가자 등록 버튼 -->
+          <button type="button" id="openAddRunnerModalBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-orange-500 hover:bg-orange-600 active:scale-[0.99] shadow-sm shadow-orange-500/25 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span>참가자 등록</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 컨테이너 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- 1. 챌린지 전체 요약 카드 (4열 그리드) -->
+    <section aria-label="챌린지 전체 요약" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <!-- 카드 1: 총 참가자 -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-slate-500">총 참가 러너</span>
+          <span class="w-8 h-8 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center text-base">👥</span>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span id="summaryTotalRunners" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">0</span>
+          <span class="text-sm font-semibold text-slate-500">명</span>
+        </div>
+        <p id="summaryActiveSub" class="text-xs text-slate-400 mt-1.5">목표 합계 0 km</p>
+      </div>
+
+      <!-- 카드 2: 그룹 누적 거리 -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-slate-500">그룹 누적 거리</span>
+          <span class="w-8 h-8 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center text-base">🔥</span>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span id="summaryTotalKm" class="text-2xl sm:text-3xl font-extrabold text-orange-500 tabular-nums">0.00</span>
+          <span class="text-sm font-semibold text-slate-500">km</span>
+        </div>
+        <p id="summaryGroupPercent" class="text-xs text-slate-400 mt-1.5 tabular-nums">전체 목표 대비 0.0% 달성</p>
+      </div>
+
+      <!-- 카드 3: 목표 100% 달성자 -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-slate-500">목표 100% 달성</span>
+          <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center text-base">🏅</span>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span id="summaryCompletedCount" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 tabular-nums">0</span>
+          <span id="summaryCompletedTotal" class="text-sm font-semibold text-slate-500 tabular-nums">/ 0 명</span>
+        </div>
+        <p id="summaryCompletedSub" class="text-xs text-emerald-600 font-medium mt-1.5">완주율 0%</p>
+      </div>
+
+      <!-- 카드 4: 챌린지 기간 및 남은 일수 -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-slate-500">챌린지 기간</span>
+          <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center text-base">📅</span>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span class="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">2026년 12월</span>
+        </div>
+        <p id="summaryPeriodSub" class="text-xs text-slate-500 mt-1.5 tabular-nums">총 31일 · 남은 기간 31일</p>
+      </div>
+    </section>
+
+    <!-- 2. 상단 빠른 러닝 기록 입력 바 -->
+    <section aria-label="빠른 러닝 기록 입력" class="bg-white rounded-2xl p-4 sm:p-5 border border-orange-200/80 shadow-xs">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-orange-500 text-white text-xs font-bold">⚡</span>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">오늘의 러닝 기록 빠르게 추가</h2>
+        </div>
+        <span class="text-xs text-slate-400">2026년 12월 1일 ~ 12월 31일 기록 입력 (같은 날 여러 번 추가 시 자동 합산)</span>
+      </div>
+
+      <form id="quickLogForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+        <!-- 러너 선택 -->
+        <div class="lg:col-span-3">
+          <label for="quickRunnerSelect" class="block text-xs font-semibold text-slate-600 mb-1">참가자 선택</label>
+          <select id="quickRunnerSelect" required class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm font-medium text-slate-800 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition">
+            <option value="">참가자를 먼저 등록해주세요</option>
+          </select>
+        </div>
+
+        <!-- 날짜 선택 (2026-12-01 ~ 2026-12-31) -->
+        <div class="lg:col-span-3">
+          <label for="quickDateInput" class="block text-xs font-semibold text-slate-600 mb-1">러닝 날짜 (2026년 12월)</label>
+          <input type="date" id="quickDateInput" min="2026-12-01" max="2026-12-31" value="2026-12-01" required class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm font-medium text-slate-800 tabular-nums focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition" />
+        </div>
+
+        <!-- 달린 거리 (km) -->
+        <div class="lg:col-span-2">
+          <label for="quickDistanceInput" class="block text-xs font-semibold text-slate-600 mb-1">달린 거리 (km)</label>
+          <div class="relative">
+            <input type="number" id="quickDistanceInput" step="0.01" min="0.01" max="500" placeholder="예: 5.50" required class="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-3 pr-9 py-2.5 text-sm font-bold text-slate-900 tabular-nums focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition" />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">km</span>
+          </div>
+        </div>
+
+        <!-- 메모 -->
+        <div class="lg:col-span-2">
+          <label for="quickMemoInput" class="block text-xs font-semibold text-slate-600 mb-1">메모 (선택)</label>
+          <input type="text" id="quickMemoInput" maxlength="40" placeholder="예: 한강 러닝, 아침 조깅" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm text-slate-800 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition" />
+        </div>
+
+        <!-- 저장 버튼 -->
+        <div class="lg:col-span-2">
+          <button type="submit" id="quickLogSubmitBtn" class="w-full py-2.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-[0.99] text-white font-bold text-sm shadow-sm shadow-orange-500/20 transition cursor-pointer flex items-center justify-center gap-1.5">
+            <span>기록 저장</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- 거리 빠른 선택 프리셋 칩 -->
+      <div class="flex items-center flex-wrap gap-1.5 mt-3 pt-2.5 border-t border-slate-100">
+        <span class="text-xs font-medium text-slate-400 mr-1">빠른 거리 입력:</span>
+        <button type="button" data-quick-km="3" class="quick-km-chip px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-orange-100 hover:text-orange-700 text-slate-600 tabular-nums transition cursor-pointer">3 km</button>
+        <button type="button" data-quick-km="5" class="quick-km-chip px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-orange-100 hover:text-orange-700 text-slate-600 tabular-nums transition cursor-pointer">5 km</button>
+        <button type="button" data-quick-km="7" class="quick-km-chip px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-orange-100 hover:text-orange-700 text-slate-600 tabular-nums transition cursor-pointer">7 km</button>
+        <button type="button" data-quick-km="10" class="quick-km-chip px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-orange-100 hover:text-orange-700 text-slate-600 tabular-nums transition cursor-pointer">10 km</button>
+        <button type="button" data-quick-km="15" class="quick-km-chip px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-orange-100 hover:text-orange-700 text-slate-600 tabular-nums transition cursor-pointer">15 km</button>
+        <button type="button" data-quick-km="21.1" class="quick-km-chip px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-orange-100 hover:text-orange-700 text-slate-600 tabular-nums transition cursor-pointer">하프 21.1 km</button>
+      </div>
+    </section>
+
+    <!-- 3. 메인 대시보드 2단 레이아웃: 좌측(참가자 리더보드) / 우측(12월 캘린더 + 최근 피드) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- 좌측 영역 (7컬럼): 참가자별 진척도 & 리더보드 -->
+      <section aria-label="참가자별 진척도 및 리더보드" class="lg:col-span-7 space-y-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs">
+          <!-- 리더보드 헤더 및 정렬/필터 컨트롤 -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <span>🏆 참가자별 진척도 & 리더보드</span>
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">카드를 클릭하면 우측 12월 캘린더에서 해당 참가자의 일별 기록을 확인할 수 있습니다.</p>
+            </div>
+
+            <!-- 정렬 탭 -->
+            <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
+              <button type="button" data-sort="percent" class="sort-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-orange-600 shadow-xs transition cursor-pointer">달성률순</button>
+              <button type="button" data-sort="distance" class="sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">누적 거리순</button>
+              <button type="button" data-sort="recent" class="sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">등록순</button>
+            </div>
+          </div>
+
+          <!-- 상태 필터 배지 -->
+          <div class="flex items-center justify-between flex-wrap gap-2 py-3">
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-filter="all" class="filter-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-900 text-white transition cursor-pointer">전체</button>
+              <button type="button" data-filter="completed" class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer">🎉 목표 달성</button>
+              <button type="button" data-filter="inprogress" class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-orange-50 hover:text-orange-700 transition cursor-pointer">🏃 진행 중</button>
+            </div>
+            <span id="leaderboardCountLabel" class="text-xs text-slate-400 tabular-nums">총 0명 표시</span>
+          </div>
+
+          <!-- 참가자 카드 리스트 컨테이너 -->
+          <div id="leaderboardList" class="space-y-3 mt-1">
+            <!-- JS로 렌더링됨 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 우측 영역 (5컬럼): 2026년 12월 전용 캘린더 뷰 + 최근 러닝 피드 -->
+      <aside class="lg:col-span-5 space-y-6">
+
+        <!-- 2026년 12월 캘린더 히트맵 뷰 -->
+        <section aria-label="2026년 12월 러닝 캘린더" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-1.5">
+                <span>🗓️ 2026년 12월 러닝 캘린더</span>
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">날짜를 클릭해 기록을 추가하거나 수정하세요</p>
+            </div>
+
+            <!-- 캘린더 대상 참가자 선택 -->
+            <select id="calendarRunnerFilter" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none cursor-pointer">
+              <option value="ALL">전체 참가자 합산</option>
+            </select>
+          </div>
+
+          <!-- 요일 헤더 (일 ~ 토) -->
+          <div class="grid grid-cols-7 gap-1.5 text-center mb-1.5">
+            <div class="text-xs font-bold text-rose-500 py-1">일</div>
+            <div class="text-xs font-bold text-slate-500 py-1">월</div>
+            <div class="text-xs font-bold text-slate-500 py-1">화</div>
+            <div class="text-xs font-bold text-slate-500 py-1">수</div>
+            <div class="text-xs font-bold text-slate-500 py-1">목</div>
+            <div class="text-xs font-bold text-slate-500 py-1">금</div>
+            <div class="text-xs font-bold text-blue-500 py-1">토</div>
+          </div>
+
+          <!-- 2026년 12월 날짜 셀 그리드 (12월 1일 화요일 시작 ~ 12월 31일 목요일 종료) -->
+          <div id="decemberCalendarGrid" class="grid grid-cols-7 gap-1.5">
+            <!-- JS로 렌더링됨 -->
+          </div>
+
+          <!-- 히트맵 범례 -->
+          <div class="flex items-center justify-between flex-wrap gap-2 mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500">
+            <span>마일리지 강도</span>
+            <div class="flex items-center gap-1.5">
+              <span class="inline-flex items-center gap-1"><i class="w-3 h-3 rounded-sm bg-slate-100 border border-slate-200 inline-block"></i>0km</span>
+              <span class="inline-flex items-center gap-1"><i class="w-3 h-3 rounded-sm bg-orange-100 border border-orange-200 inline-block"></i>~5km</span>
+              <span class="inline-flex items-center gap-1"><i class="w-3 h-3 rounded-sm bg-orange-300 border border-orange-400 inline-block"></i>~10km</span>
+              <span class="inline-flex items-center gap-1"><i class="w-3 h-3 rounded-sm bg-orange-500 inline-block"></i>10km+</span>
+              <span class="inline-flex items-center gap-1"><i class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></i>20km+</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 최근 러닝 피드 -->
+        <section aria-label="최근 러닝 기록 피드" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs">
+          <div class="flex items-center justify-between mb-3.5">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">👟 최근 러닝 피드</h2>
+              <p class="text-xs text-slate-500 mt-0.5">참가자들이 등록한 최신 러닝 인증 내역</p>
+            </div>
+            <span id="feedTotalBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 tabular-nums">0건</span>
+          </div>
+
+          <div id="recentFeedList" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+            <!-- JS로 렌더링됨 -->
+          </div>
+        </section>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="bg-white border-t border-slate-200/80 mt-12 py-5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <p>2026년 12월 달리기 마일리지 챌린지 · 실시간 클라우드 자동 저장 및 JSON 백업 지원</p>
+      <p class="tabular-nums">2026.12.01 — 2026.12.31 (31 Days)</p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- 모달 1: 참가자 등록 및 목표 설정 / 수정 모달                          -->
+  <!-- ===================================================================== -->
+  <div id="runnerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 modal-panel">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="runnerModalTitle" class="text-lg font-extrabold text-slate-900">새 참가자 등록</h3>
+        <button type="button" data-close-modal="runnerModal" class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <form id="runnerForm" class="space-y-4 mt-4">
+        <input type="hidden" id="editRunnerId" value="" />
+
+        <!-- 이름 / 닉네임 -->
+        <div>
+          <label for="runnerNameInput" class="block text-xs font-bold text-slate-700 mb-1.5">참가자 이름 (닉네임)</label>
+          <input type="text" id="runnerNameInput" required maxlength="20" placeholder="예: 김러너, 한강치타" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition" />
+        </div>
+
+        <!-- 러너 아바타 이모지 선택 -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">러너 아바타 선택</label>
+          <div id="avatarPickerGrid" class="grid grid-cols-6 gap-2">
+            <!-- JS로 아바타 버튼 생성 -->
+          </div>
+          <input type="hidden" id="selectedAvatarInput" value="🏃" />
+        </div>
+
+        <!-- 2026년 12월 목표 거리 -->
+        <div>
+          <label for="runnerTargetInput" class="block text-xs font-bold text-slate-700 mb-1.5">2026년 12월 목표 거리 (km)</label>
+          <div class="relative">
+            <input type="number" id="runnerTargetInput" step="0.5" min="1" max="2000" required placeholder="예: 100" class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-3.5 pr-10 py-2.5 text-base font-extrabold text-slate-900 tabular-nums focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition" />
+            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">km</span>
+          </div>
+
+          <!-- 목표 프리셋 버튼 -->
+          <div class="flex items-center flex-wrap gap-1.5 mt-2">
+            <button type="button" data-target-preset="30" class="target-preset-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-50 text-orange-600 hover:bg-orange-100 border border-orange-200/70 tabular-nums transition cursor-pointer">30km (입문)</button>
+            <button type="button" data-target-preset="50" class="target-preset-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-50 text-orange-600 hover:bg-orange-100 border border-orange-200/70 tabular-nums transition cursor-pointer">50km (초급)</button>
+            <button type="button" data-target-preset="100" class="target-preset-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-50 text-orange-600 hover:bg-orange-100 border border-orange-200/70 tabular-nums transition cursor-pointer">100km (중급)</button>
+            <button type="button" data-target-preset="150" class="target-preset-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-50 text-orange-600 hover:bg-orange-100 border border-orange-200/70 tabular-nums transition cursor-pointer">150km (고급)</button>
+            <button type="button" data-target-preset="200" class="target-preset-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-50 text-orange-600 hover:bg-orange-100 border border-orange-200/70 tabular-nums transition cursor-pointer">200km (마스터)</button>
+          </div>
+        </div>
+
+        <!-- 하단 버튼 -->
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
+          <button type="button" id="deleteRunnerBtn" class="hidden px-3.5 py-2.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition cursor-pointer">
+            참가자 삭제
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" data-close-modal="runnerModal" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+              취소
+            </button>
+            <button type="submit" id="saveRunnerSubmitBtn" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition cursor-pointer">
+              저장하기
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 모달 2: 특정 날짜 러닝 기록 상세 및 입력/수정/삭제 모달               -->
+  <!-- ===================================================================== -->
+  <div id="dayDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 modal-panel max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 shrink-0">
+        <div>
+          <span class="text-xs font-bold text-orange-500">2026년 12월 일별 러닝 관리</span>
+          <h3 id="dayModalDateTitle" class="text-lg font-extrabold text-slate-900 tabular-nums">2026년 12월 1일 (화)</h3>
+        </div>
+        <button type="button" data-close-modal="dayDetailModal" class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- 해당 날짜에 기록 추가 / 수정 폼 -->
+      <form id="dayLogForm" class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 mt-4 space-y-3 shrink-0">
+        <div class="flex items-center justify-between">
+          <span id="dayFormModeLabel" class="text-xs font-extrabold text-slate-800">+ 새 러닝 기록 추가</span>
+          <button type="button" id="cancelEditLogBtn" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800 underline cursor-pointer">새 기록 모드로 전환</button>
+        </div>
+
+        <input type="hidden" id="dayModalDateValue" value="2026-12-01" />
+        <input type="hidden" id="editingLogId" value="" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="dayModalRunnerSelect" class="block text-[11px] font-bold text-slate-600 mb-1">참가자</label>
+            <select id="dayModalRunnerSelect" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 focus:border-orange-500 outline-none">
+            </select>
+          </div>
+          <div>
+            <label for="dayModalDistanceInput" class="block text-[11px] font-bold text-slate-600 mb-1">달린 거리 (km)</label>
+            <input type="number" id="dayModalDistanceInput" step="0.01" min="0.01" max="500" required placeholder="예: 6.20" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-extrabold text-slate-900 tabular-nums focus:border-orange-500 outline-none" />
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="text" id="dayModalMemoInput" maxlength="40" placeholder="메모 입력 (예: 저녁 공원 러닝)" class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-orange-500 outline-none" />
+          <button type="submit" id="dayModalSubmitBtn" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold shadow-xs transition cursor-pointer shrink-0">
+            기록 추가
+          </button>
+        </div>
+      </form>
+
+      <!-- 해당 날짜 기존 기록 목록 -->
+      <div class="mt-4 flex-1 overflow-y-auto min-h-[120px]">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-slate-600">해당 날짜 등록된 기록</span>
+          <span id="dayModalSummaryBadge" class="text-xs font-extrabold text-orange-600 tabular-nums">합계 0.00 km</span>
+        </div>
+        <div id="dayModalLogsList" class="space-y-2">
+          <!-- JS로 렌더링됨 -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 모달 3: 커스텀 확인 대화상자 (alert / confirm 대체)                   -->
+  <!-- ===================================================================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 modal-panel">
+      <h3 id="confirmModalTitle" class="text-base font-extrabold text-slate-900">확인</h3>
+      <p id="confirmModalMessage" class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 mt-5">
+        <button type="button" id="confirmCancelBtn" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">취소</button>
+        <button type="button" id="confirmOkBtn" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-500 hover:bg-rose-600 transition cursor-pointer">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 컨테이너 -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 애플리케이션 로직 (Firebase Firestore 실시간 동기화 + 대시보드 엔진)  -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. 상수 및 상태 관리 (State Management)
+    // =========================================================================
+    const AVATAR_OPTIONS = ["🏃", "🏃‍♀️", "🔥", "⚡", "🏅", "👟", "🦁", "🐆", "🌟", "🚀", "💪", "🏔️"];
+    const KOREAN_DAYS = ["일", "월", "화", "수", "목", "금", "토"];
+    const DEC_2026_TOTAL_DAYS = 31;
+
+    const state = {
+      runners: [],         // { id, name, avatar, targetKm, createdAt }
+      logs: [],            // { id, runnerId, date, distance, memo, createdAt }
+      sortBy: "percent",   // 'percent' | 'distance' | 'recent'
+      filterBy: "all",     // 'all' | 'completed' | 'inprogress'
+      calendarRunnerId: "ALL",
+      selectedDate: "2026-12-01",
+      isCloudConnected: false,
+      currentUser: null
+    };
+
+    let db = null;
+    let auth = null;
+    let runnersColRef = null;
+    let logsColRef = null;
+
+    // 부동소수점 오차 방지용 소수점 둘째 자리 반올림 헬퍼
+    function roundKm(num) {
+      return Math.round((Number(num) + Number.EPSILON) * 100) / 100;
+    }
+
+    function formatKm(num) {
+      return roundKm(num).toLocaleString("ko-KR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    // 2026년 12월 기준 남은 일수 계산
+    function getRemainingDaysInDec2026() {
+      const now = new Date();
+      const decStart = new Date(2026, 11, 1, 0, 0, 0); // 2026-12-01
+      const decEnd = new Date(2026, 11, 31, 23, 59, 59); // 2026-12-31
+
+      if (now < decStart) {
+        return DEC_2026_TOTAL_DAYS; // 12월 시작 전에는 전체 31일
+      }
+      if (now > decEnd) {
+        return 0; // 12월 종료 후에는 0일
+      }
+      // 12월 진행 중: 오늘 포함 남은 일수 (31 - 오늘 일자 + 1)
+      return Math.max(1, 31 - now.getDate() + 1);
+    }
+
+    // 날짜 문자열('2026-12-05')에서 요일 포함 한글 포맷 반환
+    function formatKoreanDate(dateStr) {
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return dateStr;
+      const y = Number(parts[0]);
+      const m = Number(parts[1]);
+      const d = Number(parts[2]);
+      const dateObj = new Date(y, m - 1, d);
+      const dayName = KOREAN_DAYS[dateObj.getDay()];
+      return `${y}년 ${m}월 ${d}일 (${dayName})`;
+    }
+
+    function formatShortDate(dateStr) {
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return dateStr;
+      const y = Number(parts[0]);
+      const m = Number(parts[1]);
+      const d = Number(parts[2]);
+      const dateObj = new Date(y, m - 1, d);
+      const dayName = KOREAN_DAYS[dateObj.getDay()];
+      return `${m}/${d}(${dayName})`;
+    }
+
+    // =========================================================================
+    // 2. 토스트 알림 및 커스텀 확인 모달 (alert / confirm 대체)
+    // =========================================================================
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+
+      const styles = {
+        success: "bg-slate-900 text-white border-slate-700",
+        celebrate: "bg-emerald-600 text-white border-emerald-500",
+        error: "bg-rose-600 text-white border-rose-500",
+        info: "bg-orange-500 text-white border-orange-400"
+      };
+
+      const icons = {
+        success: "✅",
+        celebrate: "🎉",
+        error: "⚠️",
+        info: "🏃"
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-semibold transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.success}`;
+      toast.innerHTML = `<span>${icons[type] || "✅"}</span><span>${escapeHtml(message)}</span>`;
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      });
+
+      setTimeout(() => {
+        toast.classList.add("translate-y-2", "opacity-0");
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function showConfirmDialog(title, message, okText = "삭제하기", okColorClass = "bg-rose-500 hover:bg-rose-600") {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("confirmModal");
+        const titleEl = document.getElementById("confirmModalTitle");
+        const msgEl = document.getElementById("confirmModalMessage");
+        const okBtn = document.getElementById("confirmOkBtn");
+        const cancelBtn = document.getElementById("confirmCancelBtn");
+
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+        okBtn.textContent = okText;
+        okBtn.className = `px-4 py-2 rounded-xl text-xs font-bold text-white transition cursor-pointer ${okColorClass}`;
+
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+
+        const cleanup = (result) => {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+          okBtn.removeEventListener("click", onOk);
+          cancelBtn.removeEventListener("click", onCancel);
+          resolve(result);
+        };
+
+        const onOk = () => cleanup(true);
+        const onCancel = () => cleanup(false);
+
+        okBtn.addEventListener("click", onOk);
+        cancelBtn.addEventListener("click", onCancel);
+      });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // =========================================================================
+    // 3. Firebase 초기화 및 실시간 Firestore 동기화 (Mandatory Rules 준수)
+    // =========================================================================
+    function updateSyncBadge(connected, labelText) {
+      const badge = document.getElementById("syncStatusBadge");
+      const dot = document.getElementById("syncStatusDot");
+      const text = document.getElementById("syncStatusText");
+
+      if (connected) {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
+        dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse";
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200";
+        dot.className = "w-1.5 h-1.5 rounded-full bg-amber-500";
+      }
+      text.textContent = labelText;
+    }
+
+    async function initFirebaseAndSync() {
+      try {
+        const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        const rawConfig = typeof __firebase_config !== "undefined" ? __firebase_config : null;
+
+        if (!rawConfig) {
+          updateSyncBadge(false, "오프라인 모드 (JSON 백업 가능)");
+          renderAll();
+          return;
+        }
+
+        const firebaseConfig = typeof rawConfig === "string" ? JSON.parse(rawConfig) : rawConfig;
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // RULE 3: Auth Before Queries (반드시 인증 완료 후 Firestore 접근)
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        state.currentUser = auth.currentUser;
+        if (!state.currentUser) {
+          throw new Error("사용자 인증을 완료하지 못했습니다.");
+        }
+
+        // RULE 1: Strict Paths (/artifacts/{appId}/public/data/{collectionName})
+        runnersColRef = collection(db, "artifacts", appId, "public", "data", "dec2026_runners");
+        logsColRef = collection(db, "artifacts", appId, "public", "data", "dec2026_logs");
+
+        // RULE 2: No Complex Queries (단순 collection 쿼리 후 JS 메모리에서 정렬/필터)
+        onSnapshot(
+          runnersColRef,
+          (snapshot) => {
+            const list = [];
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data();
+              list.push({
+                id: docSnap.id,
+                name: data.name || "러너",
+                avatar: data.avatar || "🏃",
+                targetKm: Number(data.targetKm) || 50,
+                createdAt: Number(data.createdAt) || 0
+              });
+            });
+            state.runners = list;
+            state.isCloudConnected = true;
+            updateSyncBadge(true, "실시간 클라우드 저장됨");
+            renderAll();
+          },
+          (error) => {
+            console.error("참가자 실시간 동기화 오류:", error);
+            updateSyncBadge(false, "동기화 일시 중단");
+            showToast("참가자 데이터를 불러오는 중 오류가 발생했습니다.", "error");
+          }
+        );
+
+        onSnapshot(
+          logsColRef,
+          (snapshot) => {
+            const list = [];
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data();
+              list.push({
+                id: docSnap.id,
+                runnerId: data.runnerId || "",
+                date: data.date || "2026-12-01",
+                distance: roundKm(data.distance || 0),
+                memo: data.memo || "",
+                createdAt: Number(data.createdAt) || 0
+              });
+            });
+            state.logs = list;
+            renderAll();
+          },
+          (error) => {
+            console.error("러닝 기록 실시간 동기화 오류:", error);
+            showToast("러닝 기록을 불러오는 중 오류가 발생했습니다.", "error");
+          }
+        );
+      } catch (err) {
+        console.error("Firebase 초기화 실패:", err);
+        updateSyncBadge(false, "로컬 세션 모드");
+        renderAll();
+      }
+    }
+
+    // =========================================================================
+    // 4. 데이터 CRUD 헬퍼 (Firestore + 오프라인 폴백 지원)
+    // =========================================================================
+    async function createRunner(name, avatar, targetKm) {
+      const payload = {
+        name: name.trim(),
+        avatar: avatar || "🏃",
+        targetKm: roundKm(targetKm),
+        createdAt: Date.now()
+      };
+
+      if (db && runnersColRef && state.currentUser) {
+        const docRef = await addDoc(runnersColRef, payload);
+        return docRef.id;
+      } else {
+        const tempId = "runner_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        state.runners.push({ id: tempId, ...payload });
+        renderAll();
+        return tempId;
+      }
+    }
+
+    async function updateRunner(runnerId, name, avatar, targetKm) {
+      const payload = {
+        name: name.trim(),
+        avatar: avatar || "🏃",
+        targetKm: roundKm(targetKm)
+      };
+
+      if (db && runnersColRef && state.currentUser) {
+        const ref = doc(runnersColRef, runnerId);
+        await updateDoc(ref, payload);
+      } else {
+        const idx = state.runners.findIndex((r) => r.id === runnerId);
+        if (idx !== -1) {
+          state.runners[idx] = { ...state.runners[idx], ...payload };
+          renderAll();
+        }
+      }
+    }
+
+    async function removeRunnerAndLogs(runnerId) {
+      const relatedLogs = state.logs.filter((l) => l.runnerId === runnerId);
+
+      if (db && runnersColRef && logsColRef && state.currentUser) {
+        await deleteDoc(doc(runnersColRef, runnerId));
+        for (const log of relatedLogs) {
+          await deleteDoc(doc(logsColRef, log.id));
+        }
+      } else {
+        state.runners = state.runners.filter((r) => r.id !== runnerId);
+        state.logs = state.logs.filter((l) => l.runnerId !== runnerId);
+        renderAll();
+      }
+    }
+
+    async function createRunLog(runnerId, date, distance, memo) {
+      const payload = {
+        runnerId,
+        date,
+        distance: roundKm(distance),
+        memo: (memo || "").trim(),
+        createdAt: Date.now()
+      };
+
+      if (db && logsColRef && state.currentUser) {
+        await addDoc(logsColRef, payload);
+      } else {
+        const tempId = "log_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        state.logs.push({ id: tempId, ...payload });
+        renderAll();
+      }
+    }
+
+    async function updateRunLog(logId, runnerId, date, distance, memo) {
+      const payload = {
+        runnerId,
+        date,
+        distance: roundKm(distance),
+        memo: (memo || "").trim()
+      };
+
+      if (db && logsColRef && state.currentUser) {
+        await updateDoc(doc(logsColRef, logId), payload);
+      } else {
+        const idx = state.logs.findIndex((l) => l.id === logId);
+        if (idx !== -1) {
+          state.logs[idx] = { ...state.logs[idx], ...payload };
+          renderAll();
+        }
+      }
+    }
+
+    async function deleteRunLog(logId) {
+      if (db && logsColRef && state.currentUser) {
+        await deleteDoc(doc(logsColRef, logId));
+      } else {
+        state.logs = state.logs.filter((l) => l.id !== logId);
+        renderAll();
+      }
+    }
+
+    // =========================================================================
+    // 5. 통계 계산 및 렌더링 엔진
+    // =========================================================================
+    function computeRunnerStats() {
+      const remainingDays = getRemainingDaysInDec2026();
+
+      return state.runners.map((runner) => {
+        const runnerLogs = state.logs.filter((l) => l.runnerId === runner.id);
+        const totalKm = roundKm(runnerLogs.reduce((acc, cur) => acc + Number(cur.distance || 0), 0));
+        const targetKm = Math.max(0.1, roundKm(runner.targetKm));
+        const percent = roundKm((totalKm / targetKm) * 100);
+        const isCompleted = totalKm >= targetKm;
+        const remainingKm = isCompleted ? 0 : roundKm(targetKm - totalKm);
+        const extraKm = isCompleted ? roundKm(totalKm - targetKm) : 0;
+
+        // 중복 제거된 러닝 일수
+        const uniqueDates = new Set(runnerLogs.map((l) => l.date));
+        const runDays = uniqueDates.size;
+        const runCount = runnerLogs.length;
+
+        // 남은 기간 하루 권장 거리
+        const dailyNeededKm =
+          !isCompleted && remainingDays > 0 ? roundKm(remainingKm / remainingDays) : 0;
+
+        return {
+          ...runner,
+          totalKm,
+          targetKm,
+          percent,
+          isCompleted,
+          remainingKm,
+          extraKm,
+          runDays,
+          runCount,
+          dailyNeededKm,
+          remainingDays
+        };
+      });
+    }
+
+    function renderAll() {
+      const runnerStats = computeRunnerStats();
+      renderSummaryCards(runnerStats);
+      renderRunnerSelectOptions(runnerStats);
+      renderLeaderboard(runnerStats);
+      renderDecemberCalendar();
+      renderRecentFeed();
+
+      // 날짜 모달이 열려 있다면 실시간 갱신
+      const dayModal = document.getElementById("dayDetailModal");
+      if (!dayModal.classList.contains("hidden")) {
+        const currentDate = document.getElementById("dayModalDateValue").value;
+        renderDayModalLogs(currentDate);
+      }
+    }
+
+    // 5-1. 상단 전체 요약 카드 렌더링
+    function renderSummaryCards(runnerStats) {
+      const totalRunners = runnerStats.length;
+      const groupTotalKm = roundKm(runnerStats.reduce((sum, r) => sum + r.totalKm, 0));
+      const groupTargetKm = roundKm(runnerStats.reduce((sum, r) => sum + r.targetKm, 0));
+      const completedCount = runnerStats.filter((r) => r.isCompleted).length;
+      const groupPercent = groupTargetKm > 0 ? roundKm((groupTotalKm / groupTargetKm) * 100) : 0;
+      const completedRate = totalRunners > 0 ? Math.round((completedCount / totalRunners) * 100) : 0;
+      const remDays = getRemainingDaysInDec2026();
+
+      document.getElementById("summaryTotalRunners").textContent = totalRunners;
+      document.getElementById("summaryActiveSub").textContent = `그룹 목표 합계 ${formatKm(groupTargetKm)} km`;
+
+      document.getElementById("summaryTotalKm").textContent = formatKm(groupTotalKm);
+      document.getElementById("summaryGroupPercent").textContent = `전체 목표 대비 ${groupPercent.toFixed(1)}% 달성`;
+
+      document.getElementById("summaryCompletedCount").textContent = completedCount;
+      document.getElementById("summaryCompletedTotal").textContent = `/ ${totalRunners} 명`;
+      document.getElementById("summaryCompletedSub").textContent = `목표 완주율 ${completedRate}%`;
+
+      document.getElementById("summaryPeriodSub").textContent =
+        remDays > 0 ? `총 31일 · 남은 기간 ${remDays}일` : "총 31일 · 12월 챌린지 종료";
+    }
+
+    // 5-2. 셀렉트 박스(빠른 입력, 캘린더 필터, 모달) 동기화
+    function renderRunnerSelectOptions(runnerStats) {
+      const quickSelect = document.getElementById("quickRunnerSelect");
+      const calSelect = document.getElementById("calendarRunnerFilter");
+      const modalSelect = document.getElementById("dayModalRunnerSelect");
+
+      const prevQuickVal = quickSelect.value;
+      const prevModalVal = modalSelect.value;
+
+      if (runnerStats.length === 0) {
+        quickSelect.innerHTML = `<option value="">참가자를 먼저 등록해주세요</option>`;
+        modalSelect.innerHTML = `<option value="">참가자 없음</option>`;
+      } else {
+        const optionsHtml = runnerStats
+          .map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.avatar)} ${escapeHtml(r.name)} (목표 ${r.targetKm}km)</option>`)
+          .join("");
+        quickSelect.innerHTML = optionsHtml;
+        modalSelect.innerHTML = optionsHtml;
+
+        if (runnerStats.some((r) => r.id === prevQuickVal)) {
+          quickSelect.value = prevQuickVal;
+        } else if (state.calendarRunnerId !== "ALL" && runnerStats.some((r) => r.id === state.calendarRunnerId)) {
+          quickSelect.value = state.calendarRunnerId;
+        }
+
+        if (runnerStats.some((r) => r.id === prevModalVal)) {
+          modalSelect.value = prevModalVal;
+        } else if (state.calendarRunnerId !== "ALL" && runnerStats.some((r) => r.id === state.calendarRunnerId)) {
+          modalSelect.value = state.calendarRunnerId;
+        }
+      }
+
+      // 캘린더 필터 셀렉트
+      const calOptions = [`<option value="ALL">전체 참가자 합산 (${runnerStats.length}명)</option>`].concat(
+        runnerStats.map(
+          (r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.avatar)} ${escapeHtml(r.name)} (${formatKm(r.totalKm)}km)</option>`
+        )
+      );
+      calSelect.innerHTML = calOptions.join("");
+      if (state.calendarRunnerId === "ALL" || runnerStats.some((r) => r.id === state.calendarRunnerId)) {
+        calSelect.value = state.calendarRunnerId;
+      } else {
+        state.calendarRunnerId = "ALL";
+        calSelect.value = "ALL";
+      }
+    }
+
+    // 5-3. 참가자별 진척도 & 리더보드 렌더링
+    function renderLeaderboard(runnerStats) {
+      const container = document.getElementById("leaderboardList");
+      const countLabel = document.getElementById("leaderboardCountLabel");
+
+      // 정렬 적용
+      const sorted = [...runnerStats].sort((a, b) => {
+        if (state.sortBy === "percent") {
+          if (b.percent !== a.percent) return b.percent - a.percent;
+          return b.totalKm - a.totalKm;
+        }
+        if (state.sortBy === "distance") {
+          if (b.totalKm !== a.totalKm) return b.totalKm - a.totalKm;
+          return b.percent - a.percent;
+        }
+        return a.createdAt - b.createdAt;
+      });
+
+      // 필터 적용
+      const filtered = sorted.filter((r) => {
+        if (state.filterBy === "completed") return r.isCompleted;
+        if (state.filterBy === "inprogress") return !r.isCompleted;
+        return true;
+      });
+
+      countLabel.textContent = `총 ${filtered.length}명 표시`;
+
+      if (state.runners.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 px-4 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-orange-100 text-orange-500 flex items-center justify-center text-2xl mb-3">🏃‍♂️</div>
+            <h3 class="text-base font-extrabold text-slate-800">아직 등록된 챌린지 참가자가 없습니다</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-md mx-auto">
+              2026년 12월 목표 거리를 설정하고 첫 번째 러너로 등록해보세요! 등록 즉시 클라우드에 자동 저장됩니다.
+            </p>
+            <div class="mt-4 flex items-center justify-center gap-2 flex-wrap">
+              <button type="button" id="emptyAddRunnerBtn" class="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+                + 첫 번째 참가자 등록하기
+              </button>
+              <button type="button" id="seedSampleDataBtn" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                샘플 데이터로 미리보기
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 px-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <p class="text-sm font-semibold text-slate-500">선택한 조건에 해당하는 참가자가 없습니다.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((runner, index) => {
+          const rank = index + 1;
+          let rankBadge = `<span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-extrabold flex items-center justify-center tabular-nums">${rank}</span>`;
+          if (rank === 1) rankBadge = `<span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 text-xs font-extrabold flex items-center justify-center">🥇</span>`;
+          else if (rank === 2) rankBadge = `<span class="w-6 h-6 rounded-lg bg-slate-200 text-slate-700 text-xs font-extrabold flex items-center justify-center">🥈</span>`;
+          else if (rank === 3) rankBadge = `<span class="w-6 h-6 rounded-lg bg-orange-100 text-orange-800 text-xs font-extrabold flex items-center justify-center">🥉</span>`;
+
+          const isSelectedInCalendar = state.calendarRunnerId === runner.id;
+          const barWidth = Math.min(100, Math.max(0, runner.percent));
+
+          const cardBorderClass = isSelectedInCalendar
+            ? "border-orange-400 ring-2 ring-orange-500/15 bg-orange-50/20"
+            : runner.isCompleted
+            ? "border-emerald-200 bg-emerald-50/15 hover:border-emerald-300"
+            : "border-slate-200/90 bg-white hover:border-orange-300";
+
+          const statusBadge = runner.isCompleted
+            ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-700">🎉 목표 달성!</span>`
+            : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-50 text-orange-600 border border-orange-200/60">🏃 진행 중</span>`;
+
+          const barGradientClass = runner.isCompleted
+            ? "bg-gradient-to-r from-emerald-500 to-teal-400"
+            : "bg-gradient-to-r from-orange-500 to-amber-400";
+
+          const paceGuideText = runner.isCompleted
+            ? `<span class="text-emerald-600 font-bold">목표 완주 완료! (+${formatKm(runner.extraKm)} km 초과 달성)</span>`
+            : runner.remainingDays > 0
+            ? `<span>남은 ${runner.remainingDays}일 하루 평균 <strong class="text-slate-800 tabular-nums">${formatKm(runner.dailyNeededKm)} km</strong> 필요</span>`
+            : `<span>최종 달성률 ${runner.percent.toFixed(1)}%</span>`;
+
+          return `
+            <div data-select-runner="${escapeHtml(runner.id)}" class="runner-card rounded-2xl p-4 border transition-all cursor-pointer ${cardBorderClass}">
+              <div class="flex items-start justify-between gap-3">
+                <!-- 좌측: 순위 + 아바타 + 이름/상태 -->
+                <div class="flex items-center gap-3 min-w-0">
+                  ${rankBadge}
+                  <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-xl shrink-0">
+                    ${escapeHtml(runner.avatar)}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h3 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${escapeHtml(runner.name)}</h3>
+                      ${statusBadge}
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5 tabular-nums">
+                      러닝 ${runner.runDays}일 (${runner.runCount}회) · ${runner.isCompleted ? "목표 달성 완료" : `남은 거리 ${formatKm(runner.remainingKm)} km`}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- 우측: 누적 거리/목표 + 수정 버튼 -->
+                <div class="flex items-center gap-2 shrink-0">
+                  <div class="text-right tabular-nums">
+                    <div class="text-sm sm:text-base font-extrabold ${runner.isCompleted ? "text-emerald-600" : "text-slate-900"}">
+                      ${formatKm(runner.totalKm)} <span class="text-xs font-semibold text-slate-400">/ ${runner.targetKm} km</span>
+                    </div>
+                    <div class="text-xs font-extrabold ${runner.isCompleted ? "text-emerald-600" : "text-orange-500"}">
+                      ${runner.percent.toFixed(1)}%
+                    </div>
+                  </div>
+
+                  <button type="button" data-edit-runner="${escapeHtml(runner.id)}" title="목표 및 정보 수정" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 프로그레스 바 -->
+              <div class="mt-3">
+                <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-full rounded-full progress-fill ${barGradientClass}" style="width: ${barWidth}%"></div>
+                </div>
+              </div>
+
+              <!-- 하단 권장 거리 안내 -->
+              <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2.5">
+                <div>${paceGuideText}</div>
+                <span class="text-orange-500 font-semibold">${isSelectedInCalendar ? "캘린더 선택됨 ✓" : "캘린더 보기 →"}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // 5-4. 2026년 12월 전용 캘린더 렌더링 (2026-12-01 화요일 시작 ~ 2026-12-31 목요일 종료)
+    function renderDecemberCalendar() {
+      const grid = document.getElementById("decemberCalendarGrid");
+      const targetRunnerId = state.calendarRunnerId;
+
+      // 날짜별 거리 및 기록 수 집계
+      const dailyMap = {};
+      for (let d = 1; d <= 31; d++) {
+        const key = `2026-12-${String(d).padStart(2, "0")}`;
+        dailyMap[key] = { km: 0, count: 0 };
+      }
+
+      state.logs.forEach((log) => {
+        if (targetRunnerId !== "ALL" && log.runnerId !== targetRunnerId) return;
+        if (dailyMap[log.date]) {
+          dailyMap[log.date].km = roundKm(dailyMap[log.date].km + Number(log.distance || 0));
+          dailyMap[log.date].count += 1;
+        }
+      });
+
+      const cells = [];
+
+      // 2026년 12월 1일은 화요일(요일 인덱스 2: 일=0, 월=1, 화=2) -> 앞에 빈 셀 2개
+      for (let i = 0; i < 2; i++) {
+        cells.push(`<div class="h-14 sm:h-16 rounded-xl bg-slate-50/40 border border-transparent"></div>`);
+      }
+
+      // 1일 ~ 31일
+      for (let day = 1; day <= 31; day++) {
+        const dateStr = `2026-12-${String(day).padStart(2, "0")}`;
+        const info = dailyMap[dateStr];
+        const km = info.km;
+
+        // 요일 색상 (1일이 화요일=2이므로 (day + 1) % 7 로 요일 판별: 0=일, 6=토)
+        const dayOfWeek = (day + 1) % 7;
+        let dateNumColor = "text-slate-700";
+        if (dayOfWeek === 0) dateNumColor = "text-rose-500";
+        else if (dayOfWeek === 6) dateNumColor = "text-blue-500";
+
+        // 히트맵 스타일 결정
+        let cellStyle = "bg-white border-slate-200/80 hover:border-orange-400 hover:bg-orange-50/40";
+        let kmBadgeHtml = `<span class="text-[10px] text-slate-300">-</span>`;
+
+        if (km > 0 && km <= 5) {
+          cellStyle = "bg-orange-100/90 border-orange-200 hover:border-orange-400";
+          dateNumColor = "text-orange-900";
+          kmBadgeHtml = `<span class="text-[10px] sm:text-[11px] font-extrabold text-orange-800 tabular-nums">${km}k</span>`;
+        } else if (km > 5 && km <= 10) {
+          cellStyle = "bg-orange-300/90 border-orange-400 hover:border-orange-500";
+          dateNumColor = "text-orange-950";
+          kmBadgeHtml = `<span class="text-[10px] sm:text-[11px] font-extrabold text-orange-950 tabular-nums">${km}k</span>`;
+        } else if (km > 10 && km < 20) {
+          cellStyle = "bg-orange-500 border-orange-600 text-white hover:bg-orange-600";
+          dateNumColor = "text-white";
+          kmBadgeHtml = `<span class="text-[10px] sm:text-[11px] font-extrabold text-white tabular-nums">${km}k</span>`;
+        } else if (km >= 20) {
+          cellStyle = "bg-emerald-500 border-emerald-600 text-white hover:bg-emerald-600";
+          dateNumColor = "text-white";
+          kmBadgeHtml = `<span class="text-[10px] sm:text-[11px] font-extrabold text-white tabular-nums">${km}k</span>`;
+        }
+
+        cells.push(`
+          <button type="button" data-calendar-date="${dateStr}" title="${formatKoreanDate(dateStr)} · ${formatKm(km)}km" class="calendar-day-btn h-14 sm:h-16 rounded-xl border p-1.5 flex flex-col items-center justify-between transition cursor-pointer ${cellStyle}">
+            <span class="text-xs font-bold tabular-nums leading-none ${dateNumColor}">${day}</span>
+            ${kmBadgeHtml}
+          </button>
+        `);
+      }
+
+      // 2026년 12월 31일은 목요일(요일 인덱스 4) -> 뒤에 빈 셀 2개 (금, 토)
+      for (let i = 0; i < 2; i++) {
+        cells.push(`<div class="h-14 sm:h-16 rounded-xl bg-slate-50/40 border border-transparent"></div>`);
+      }
+
+      grid.innerHTML = cells.join("");
+    }
+
+    // 5-5. 최근 러닝 피드 렌더링
+    function renderRecentFeed() {
+      const container = document.getElementById("recentFeedList");
+      const badge = document.getElementById("feedTotalBadge");
+
+      const runnerMap = new Map(state.runners.map((r) => [r.id, r]));
+
+      // 최신 날짜 및 최근 등록순 정렬
+      const sortedLogs = [...state.logs].sort((a, b) => {
+        if (b.date !== a.date) return b.date.localeCompare(a.date);
+        return b.createdAt - a.createdAt;
+      });
+
+      badge.textContent = `${sortedLogs.length}건`;
+
+      if (sortedLogs.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-4 rounded-xl bg-slate-50 border border-slate-100">
+            <p class="text-xs font-medium text-slate-400">아직 등록된 러닝 기록이 없습니다.<br/>상단 빠른 입력 바 또는 캘린더 날짜를 눌러 기록을 남겨보세요!</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = sortedLogs
+        .slice(0, 30)
+        .map((log) => {
+          const runner = runnerMap.get(log.runnerId) || { name: "알 수 없는 러너", avatar: "🏃" };
+          return `
+            <div class="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-slate-50/80 hover:bg-slate-100/80 border border-slate-200/60 transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center text-base shrink-0">
+                  ${escapeHtml(runner.avatar)}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-extrabold text-slate-800 truncate">${escapeHtml(runner.name)}</span>
+                    <span class="text-[11px] font-medium text-slate-400 tabular-nums">${formatShortDate(log.date)}</span>
+                  </div>
+                  <p class="text-xs text-slate-500 truncate mt-0.5">
+                    ${log.memo ? escapeHtml(log.memo) : "<span class='text-slate-400'>오늘도 완주 성공!</span>"}
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-2.5 py-1 rounded-lg bg-orange-100/80 text-orange-700 text-xs font-extrabold tabular-nums">
+                  +${formatKm(log.distance)} km
+                </span>
+                <button type="button" data-open-date-log="${escapeHtml(log.date)}" title="해당 날짜 기록 관리" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-white transition cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // =========================================================================
+    // 6. 모달 제어 (참가자 등록/수정 모달 & 날짜별 상세 기록 모달)
+    // =========================================================================
+    function initAvatarPicker() {
+      const grid = document.getElementById("avatarPickerGrid");
+      grid.innerHTML = AVATAR_OPTIONS.map(
+        (emoji) => `
+          <button type="button" data-avatar-choice="${emoji}" class="avatar-choice-btn h-10 rounded-xl border text-lg flex items-center justify-center transition cursor-pointer ${
+            emoji === "🏃"
+              ? "border-orange-500 bg-orange-50 ring-2 ring-orange-500/20"
+              : "border-slate-200 bg-slate-50 hover:bg-white"
+          }">
+            ${emoji}
+          </button>
+        `
+      ).join("");
+    }
+
+    function setSelectedAvatar(emoji) {
+      document.getElementById("selectedAvatarInput").value = emoji;
+      document.querySelectorAll(".avatar-choice-btn").forEach((btn) => {
+        if (btn.dataset.avatarChoice === emoji) {
+          btn.className = "avatar-choice-btn h-10 rounded-xl border text-lg flex items-center justify-center transition cursor-pointer border-orange-500 bg-orange-50 ring-2 ring-orange-500/20";
+        } else {
+          btn.className = "avatar-choice-btn h-10 rounded-xl border text-lg flex items-center justify-center transition cursor-pointer border-slate-200 bg-slate-50 hover:bg-white";
+        }
+      });
+    }
+
+    function openRunnerModal(runner = null) {
+      const modal = document.getElementById("runnerModal");
+      const title = document.getElementById("runnerModalTitle");
+      const editIdInput = document.getElementById("editRunnerId");
+      const nameInput = document.getElementById("runnerNameInput");
+      const targetInput = document.getElementById("runnerTargetInput");
+      const deleteBtn = document.getElementById("deleteRunnerBtn");
+
+      if (runner) {
+        title.textContent = "참가자 정보 및 목표 수정";
+        editIdInput.value = runner.id;
+        nameInput.value = runner.name;
+        targetInput.value = runner.targetKm;
+        setSelectedAvatar(runner.avatar || "🏃");
+        deleteBtn.classList.remove("hidden");
+      } else {
+        title.textContent = "2026년 12월 챌린지 참가자 등록";
+        editIdInput.value = "";
+        nameInput.value = "";
+        targetInput.value = "50";
+        setSelectedAvatar("🏃");
+        deleteBtn.classList.add("hidden");
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      setTimeout(() => nameInput.focus(), 50);
+    }
+
+    function closeModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    // 날짜별 상세 모달 열기
+    function openDayDetailModal(dateStr) {
+      if (state.runners.length === 0) {
+        showToast("먼저 참가자를 등록한 후 러닝 기록을 입력할 수 있습니다.", "info");
+        openRunnerModal();
+        return;
+      }
+
+      state.selectedDate = dateStr;
+      document.getElementById("dayModalDateValue").value = dateStr;
+      document.getElementById("dayModalDateTitle").textContent = formatKoreanDate(dateStr);
+
+      resetDayFormToCreateMode();
+      renderDayModalLogs(dateStr);
+
+      const modal = document.getElementById("dayDetailModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function resetDayFormToCreateMode() {
+      document.getElementById("editingLogId").value = "";
+      document.getElementById("dayFormModeLabel").textContent = "+ 새 러닝 기록 추가";
+      document.getElementById("dayModalSubmitBtn").textContent = "기록 추가";
+      document.getElementById("cancelEditLogBtn").classList.add("hidden");
+      document.getElementById("dayModalDistanceInput").value = "";
+      document.getElementById("dayModalMemoInput").value = "";
+
+      if (state.calendarRunnerId !== "ALL") {
+        document.getElementById("dayModalRunnerSelect").value = state.calendarRunnerId;
+      }
+    }
+
+    function renderDayModalLogs(dateStr) {
+      const listEl = document.getElementById("dayModalLogsList");
+      const summaryEl = document.getElementById("dayModalSummaryBadge");
+      const runnerMap = new Map(state.runners.map((r) => [r.id, r]));
+
+      const logsOnDay = state.logs
+        .filter((l) => l.date === dateStr)
+        .filter((l) => state.calendarRunnerId === "ALL" || l.runnerId === state.calendarRunnerId)
+        .sort((a, b) => b.createdAt - a.createdAt);
+
+      const totalDayKm = roundKm(logsOnDay.reduce((s, l) => s + Number(l.distance || 0), 0));
+      summaryEl.textContent = `합계 ${formatKm(totalDayKm)} km`;
+
+      if (logsOnDay.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-6 px-3 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-400">
+            이 날짜에 등록된 러닝 기록이 없습니다. 위 폼에서 거리를 입력해 추가해보세요!
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = logsOnDay
+        .map((log) => {
+          const runner = runnerMap.get(log.runnerId) || { name: "러너", avatar: "🏃" };
+          return `
+            <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-slate-200 shadow-2xs">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-lg">${escapeHtml(runner.avatar)}</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-extrabold text-slate-900">${escapeHtml(runner.name)}</span>
+                    <span class="text-xs font-extrabold text-orange-600 tabular-nums">${formatKm(log.distance)} km</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 truncate">${log.memo ? escapeHtml(log.memo) : "메모 없음"}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-edit-log-id="${escapeHtml(log.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-orange-100 text-slate-600 hover:text-orange-700 transition cursor-pointer">
+                  수정
+                </button>
+                <button type="button" data-delete-log-id="${escapeHtml(log.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 transition cursor-pointer">
+                  삭제
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // =========================================================================
+    // 7. JSON 내보내기 / 가져오기 (백업 및 복원)
+    // =========================================================================
+    function handleExportJson() {
+      const exportPayload = {
+        app: "2026년 12월 달리기 마일리지 챌린지",
+        exportedAt: new Date().toISOString(),
+        runners: state.runners,
+        logs: state.logs
+      };
+
+      const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `running-challenge-2026-12-backup.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast("챌린지 데이터를 JSON 파일로 내보냈습니다.", "success");
+    }
+
+    async function handleImportJsonFile(file) {
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+
+        if (!parsed || !Array.isArray(parsed.runners) || !Array.isArray(parsed.logs)) {
+          showToast("올바른 챌린지 백업 JSON 파일 형식이 아닙니다.", "error");
+          return;
+        }
+
+        const confirmed = await showConfirmDialog(
+          "JSON 백업 데이터 가져오기",
+          `참가자 ${parsed.runners.length}명과 러닝 기록 ${parsed.logs.length}건을 현재 챌린지에 추가(병합)하시겠습니까?`,
+          "가져오기 실행",
+          "bg-orange-500 hover:bg-orange-600"
+        );
+
+        if (!confirmed) return;
+
+        // 기존 ID -> 새로 생성된 ID 매핑 테이블
+        const idMap = new Map();
+
+        for (const r of parsed.runners) {
+          const newId = await createRunner(r.name || "러너", r.avatar || "🏃", Number(r.targetKm) || 50);
+          if (r.id) idMap.set(r.id, newId);
+        }
+
+        for (const l of parsed.logs) {
+          const mappedRunnerId = idMap.get(l.runnerId) || (state.runners[0] && state.runners[0].id);
+          if (mappedRunnerId && l.date && Number(l.distance) > 0) {
+            await createRunLog(mappedRunnerId, l.date, Number(l.distance), l.memo || "");
+          }
+        }
+
+        showToast("JSON 백업 데이터를 성공적으로 복원했습니다!", "celebrate");
+      } catch (err) {
+        console.error("JSON 가져오기 오류:", err);
+        showToast("JSON 파일을 읽는 중 오류가 발생했습니다.", "error");
+      }
+    }
+
+    // 샘플 데이터 채우기 (빈 상태 체험용)
+    async function populateSampleChallengeData() {
+      try {
+        const r1 = await createRunner("김한강", "🏃", 100);
+        const r2 = await createRunner("박질주", "🔥", 60);
+        const r3 = await createRunner("이마라톤", "⚡", 150);
+
+        await createRunLog(r1, "2026-12-01", 8.5, "여의도 한강공원 야간 러닝");
+        await createRunLog(r1, "2026-12-03", 10.2, "10km 빌드업 주");
+        await createRunLog(r1, "2026-12-06", 15.0, "주말 장거리 LSD");
+
+        await createRunLog(r2, "2026-12-02", 5.0, "아침 상쾌한 조깅");
+        await createRunLog(r2, "2026-12-05", 7.5, "남산 둘레길 러닝");
+
+        await createRunLog(r3, "2026-12-01", 12.0, "트랙 인터벌 트레이닝");
+        await createRunLog(r3, "2026-12-04", 21.1, "하프 마라톤 시뮬레이션");
+
+        showToast("샘플 참가자 및 12월 러닝 기록이 등록되었습니다!", "celebrate");
+      } catch (err) {
+        console.error(err);
+        showToast("샘플 데이터 생성 중 오류가 발생했습니다.", "error");
+      }
+    }
+
+    // =========================================================================
+    // 8. 이벤트 리스너 바인딩
+    // =========================================================================
+    function setupEventListeners() {
+      // 모달 열기/닫기
+      document.getElementById("openAddRunnerModalBtn").addEventListener("click", () => openRunnerModal());
+
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+      });
+
+      // 모달 바깥 배경 클릭 시 닫기
+      ["runnerModal", "dayDetailModal"].forEach((modalId) => {
+        const modalEl = document.getElementById(modalId);
+        modalEl.addEventListener("click", (e) => {
+          if (e.target === modalEl) closeModal(modalId);
+        });
+      });
+
+      // 아바타 선택
+      document.getElementById("avatarPickerGrid").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-avatar-choice]");
+        if (btn) setSelectedAvatar(btn.dataset.avatarChoice);
+      });
+
+      // 목표 프리셋 버튼
+      document.querySelectorAll(".target-preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("runnerTargetInput").value = btn.dataset.targetPreset;
+        });
+      });
+
+      // 빠른 거리 입력 칩
+      document.querySelectorAll(".quick-km-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          document.getElementById("quickDistanceInput").value = chip.dataset.quickKm;
+        });
+      });
+
+      // 참가자 등록 / 수정 폼 제출
+      document.getElementById("runnerForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const editId = document.getElementById("editRunnerId").value;
+        const name = document.getElementById("runnerNameInput").value.trim();
+        const avatar = document.getElementById("selectedAvatarInput").value;
+        const targetKm = Number(document.getElementById("runnerTargetInput").value);
+
+        if (!name || targetKm <= 0) {
+          showToast("이름과 올바른 목표 거리를 입력해주세요.", "error");
+          return;
+        }
+
+        try {
+          if (editId) {
+            await updateRunner(editId, name, avatar, targetKm);
+            showToast(`${name}님의 12월 목표가 수정되었습니다.`, "success");
+          } else {
+            const newId = await createRunner(name, avatar, targetKm);
+            state.calendarRunnerId = newId;
+            showToast(`${avatar} ${name}님이 챌린지에 참가했습니다!`, "celebrate");
+          }
+          closeModal("runnerModal");
+        } catch (err) {
+          console.error(err);
+          showToast("참가자 저장 중 오류가 발생했습니다.", "error");
+        }
+      });
+
+      // 참가자 삭제 버튼
+      document.getElementById("deleteRunnerBtn").addEventListener("click", async () => {
+        const runnerId = document.getElementById("editRunnerId").value;
+        const runner = state.runners.find((r) => r.id === runnerId);
+        if (!runner) return;
+
+        const ok = await showConfirmDialog(
+          "참가자 삭제 확인",
+          `'${runner.name}' 참가자와 해당 참가자의 모든 12월 러닝 기록이 함께 삭제됩니다. 계속하시겠습니까?`
+        );
+        if (!ok) return;
+
+        try {
+          await removeRunnerAndLogs(runnerId);
+          if (state.calendarRunnerId === runnerId) state.calendarRunnerId = "ALL";
+          closeModal("runnerModal");
+          showToast(`'${runner.name}' 참가자가 삭제되었습니다.`, "info");
+        } catch (err) {
+          console.error(err);
+          showToast("삭제 처리 중 오류가 발생했습니다.", "error");
+        }
+      });
+
+      // 상단 빠른 러닝 기록 추가 폼
+      document.getElementById("quickLogForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (state.runners.length === 0) {
+          showToast("먼저 참가자를 등록해주세요!", "info");
+          openRunnerModal();
+          return;
+        }
+
+        const runnerId = document.getElementById("quickRunnerSelect").value;
+        const date = document.getElementById("quickDateInput").value;
+        const distance = Number(document.getElementById("quickDistanceInput").value);
+        const memo = document.getElementById("quickMemoInput").value;
+
+        if (!runnerId || !date || distance <= 0) {
+          showToast("참가자, 날짜, 달린 거리(km)를 정확히 입력해주세요.", "error");
+          return;
+        }
+
+        if (date < "2026-12-01" || date > "2026-12-31") {
+          showToast("2026년 12월(12/1 ~ 12/31) 날짜만 기록할 수 있습니다.", "error");
+          return;
+        }
+
+        try {
+          // 달성 전후 체크용
+          const prevStats = computeRunnerStats().find((r) => r.id === runnerId);
+          const wasCompleted = prevStats ? prevStats.isCompleted : false;
+
+          await createRunLog(runnerId, date, distance, memo);
+
+          document.getElementById("quickDistanceInput").value = "";
+          document.getElementById("quickMemoInput").value = "";
+
+          const runner = state.runners.find((r) => r.id === runnerId);
+          const newTotal = roundKm((prevStats ? prevStats.totalKm : 0) + distance);
+          if (!wasCompleted && runner && newTotal >= runner.targetKm) {
+            showToast(`축하합니다! ${runner.name}님이 12월 목표(${runner.targetKm}km)를 100% 달성했습니다!`, "celebrate");
+          } else {
+            showToast(`${formatShortDate(date)} ${formatKm(distance)}km 러닝 기록이 저장되었습니다!`, "success");
+          }
+        } catch (err) {
+          console.error(err);
+          showToast("러닝 기록 저장 중 오류가 발생했습니다.", "error");
+        }
+      });
+
+      // 리더보드 정렬 버튼
+      document.querySelectorAll(".sort-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.sortBy = btn.dataset.sort;
+          document.querySelectorAll(".sort-btn").forEach((b) => {
+            if (b.dataset.sort === state.sortBy) {
+              b.className = "sort-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-orange-600 shadow-xs transition cursor-pointer";
+            } else {
+              b.className = "sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+            }
+          });
+          renderLeaderboard(computeRunnerStats());
+        });
+      });
+
+      // 리더보드 필터 버튼
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filterBy = btn.dataset.filter;
+          document.querySelectorAll(".filter-btn").forEach((b) => {
+            if (b.dataset.filter === state.filterBy) {
+              b.className = "filter-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-900 text-white transition cursor-pointer";
+            } else {
+              b.className = "filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer";
+            }
+          });
+          renderLeaderboard(computeRunnerStats());
+        });
+      });
+
+      // 리더보드 내부 동적 이벤트 (카드 클릭 -> 캘린더 필터 연동, 수정 버튼, 빈 상태 버튼)
+      document.getElementById("leaderboardList").addEventListener("click", (e) => {
+        if (e.target.closest("#emptyAddRunnerBtn")) {
+          openRunnerModal();
+          return;
+        }
+        if (e.target.closest("#seedSampleDataBtn")) {
+          populateSampleChallengeData();
+          return;
+        }
+
+        const editBtn = e.target.closest("[data-edit-runner]");
+        if (editBtn) {
+          e.stopPropagation();
+          const runner = state.runners.find((r) => r.id === editBtn.dataset.editRunner);
+          if (runner) openRunnerModal(runner);
+          return;
+        }
+
+        const card = e.target.closest("[data-select-runner]");
+        if (card) {
+          const clickedId = card.dataset.selectRunner;
+          state.calendarRunnerId = state.calendarRunnerId === clickedId ? "ALL" : clickedId;
+          renderAll();
+        }
+      });
+
+      // 캘린더 참가자 드롭다운 변경
+      document.getElementById("calendarRunnerFilter").addEventListener("change", (e) => {
+        state.calendarRunnerId = e.target.value;
+        renderAll();
+      });
+
+      // 캘린더 날짜 셀 클릭 -> 해당 날짜 상세 기록 모달 열기
+      document.getElementById("decemberCalendarGrid").addEventListener("click", (e) => {
+        const dayBtn = e.target.closest("[data-calendar-date]");
+        if (dayBtn) {
+          openDayDetailModal(dayBtn.dataset.calendarDate);
+        }
+      });
+
+      // 최근 러닝 피드 수정 아이콘 클릭 -> 해당 날짜 모달 열기
+      document.getElementById("recentFeedList").addEventListener("click", (e) => {
+        const openDateBtn = e.target.closest("[data-open-date-log]");
+        if (openDateBtn) {
+          openDayDetailModal(openDateBtn.dataset.openDateLog);
+        }
+      });
+
+      // 날짜 모달 내부: 새 기록 추가 / 기존 기록 수정 폼 제출
+      document.getElementById("dayLogForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const date = document.getElementById("dayModalDateValue").value;
+        const editingId = document.getElementById("editingLogId").value;
+        const runnerId = document.getElementById("dayModalRunnerSelect").value;
+        const distance = Number(document.getElementById("dayModalDistanceInput").value);
+        const memo = document.getElementById("dayModalMemoInput").value;
+
+        if (!runnerId || distance <= 0) {
+          showToast("참가자와 올바른 거리(km)를 입력해주세요.", "error");
+          return;
+        }
+
+        try {
+          if (editingId) {
+            await updateRunLog(editingId, runnerId, date, distance, memo);
+            showToast("러닝 기록이 수정되었습니다.", "success");
+          } else {
+            await createRunLog(runnerId, date, distance, memo);
+            showToast(`${formatShortDate(date)} 기록이 추가되었습니다.`, "success");
+          }
+          resetDayFormToCreateMode();
+          renderDayModalLogs(date);
+        } catch (err) {
+          console.error(err);
+          showToast("기록 저장 중 오류가 발생했습니다.", "error");
+        }
+      });
+
+      document.getElementById("cancelEditLogBtn").addEventListener("click", () => {
+        resetDayFormToCreateMode();
+      });
+
+      // 날짜 모달 내부: 개별 기록 수정/삭제 버튼
+      document.getElementById("dayModalLogsList").addEventListener("click", async (e) => {
+        const editBtn = e.target.closest("[data-edit-log-id]");
+        if (editBtn) {
+          const log = state.logs.find((l) => l.id === editBtn.dataset.editLogId);
+          if (!log) return;
+          document.getElementById("editingLogId").value = log.id;
+          document.getElementById("dayFormModeLabel").textContent = "✏️ 선택한 러닝 기록 수정 중";
+          document.getElementById("dayModalSubmitBtn").textContent = "수정 완료";
+          document.getElementById("cancelEditLogBtn").classList.remove("hidden");
+          document.getElementById("dayModalRunnerSelect").value = log.runnerId;
+          document.getElementById("dayModalDistanceInput").value = log.distance;
+          document.getElementById("dayModalMemoInput").value = log.memo || "";
+          document.getElementById("dayModalDistanceInput").focus();
+          return;
+        }
+
+        const delBtn = e.target.closest("[data-delete-log-id]");
+        if (delBtn) {
+          const logId = delBtn.dataset.deleteLogId;
+          const ok = await showConfirmDialog("러닝 기록 삭제", "이 러닝 기록을 삭제하시겠습니까?");
+          if (!ok) return;
+
+          try {
+            await deleteRunLog(logId);
+            resetDayFormToCreateMode();
+            showToast("러닝 기록이 삭제되었습니다.", "info");
+          } catch (err) {
+            console.error(err);
+            showToast("삭제 중 오류가 발생했습니다.", "error");
+          }
+        }
+      });
+
+      // JSON 내보내기 / 가져오기
+      document.getElementById("exportJsonBtn").addEventListener("click", handleExportJson);
+
+      document.getElementById("importJsonInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) {
+          handleImportJsonFile(file);
+          e.target.value = "";
+        }
+      });
+    }
+
+    // =========================================================================
+    // 9. 앱 부트스트랩
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      initAvatarPicker();
+      setupEventListeners();
+      renderAll();
+      initFirebaseAndSync();
+    });
+  </script>
+</body>
+</html>
